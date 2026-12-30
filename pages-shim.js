@@ -42,7 +42,7 @@
 })();
 (function () {
   if (window.google && window.google.script) return;   /* Apps Script 안에서 열렸거나 테스트 목이 있으면 그대로 */
-  var API = 'https://script.google.com/macros/s/AKfycbz3B5uE7KdSCEElOMHplPrhLN8FuAHOytE8_seAYOC5GaHGhZiwgcs3rtPxnBgPpJuYMg/exec';
+  var API = 'https://script.google.com/macros/s/AKfycbzkyqoh6ow4sHGqmp6-RzKLIMQbETZF0wnW3bPSfX7rcUVWeAsugBpNyog_3FjE_Xc/exec';
   var KEY = 'ry_pages_k', q = new URLSearchParams(location.search), k = q.get('k') || '';
   try { if (k) localStorage.setItem(KEY, k); else k = localStorage.getItem(KEY) || ''; } catch (e) {}
   /* 1112 대표 보기 전용 링크 (?me=이름&v=열쇠) — 앱 암호 대신 v · 서버가 읽기만 허락 (쓰기는 __ro) */
