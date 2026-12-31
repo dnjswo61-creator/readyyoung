@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html class="ry-skin ry-blue ry-line" lang="ko">
 <head>
-  <meta name="ry-build" content="myb4p5i1">
+  <meta name="ry-build" content="mybbluly">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://dnjswo61-creator.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://dnjswo61-creator.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -3733,7 +3733,7 @@ html:not(#q):not(#w):not(#e) body:not(#r) .ry25-rf:last-child{border-bottom:0}
 html:not(#q):not(#w):not(#e) body:not(#r) .ry25-rf-img{width:64px;height:64px}
 html:not(#q):not(#w):not(#e) body:not(#r) .ry25-rf-img img,html:not(#q):not(#w):not(#e) body:not(#r) .ry25-rf-img>div{width:64px!important;height:64px!important;border-radius:12px!important;border:1px solid #EDEEF0!important;object-fit:contain;background:#fafbfc!important;padding:4px;box-sizing:border-box;display:grid;place-items:center;color:#707784}
 html:not(#q):not(#w):not(#e) body:not(#r) .ry25-rf-m{min-width:0;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
-html:not(#q):not(#w):not(#e) body:not(#r) .ry25-rf-n{font-size:15px;font-weight:700!important;color:#111827;line-height:1.35;word-break:keep-all}
+html:not(#q):not(#w):not(#e) body:not(#r) .ry25-rf-n{font-size:15px;font-weight:700!important;color:#111827;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}/* 1231 #87 띄어쓰기 없는 긴 상품명이 안 끊겨 폰 화면 폭이 419px 로 밀림 → 끝에서 끊김 */
 html:not(#q):not(#w):not(#e) body:not(#r) .ry25-rf-meta{font-size:12.5px;color:#5f6672;line-height:1.45}
 html:not(#q):not(#w):not(#e) body:not(#r) .ry25-rf-chip{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:600;background:#F3F4F6;color:#4b5563}
 html:not(#q):not(#w):not(#e) body:not(#r) .ry25-rf-chip.now{background:#FEF2F2;color:#b91c1c}
@@ -13781,6 +13781,7 @@ video {
       /* 1007b 탭 버튼이 화면에 보이는 채로 누른 거면 받침 유지(화면 그대로, 새 목록이 아래에 나옴) — 탭이 화면 밖일 때만 놓는다 */
       if (tab !== currentTab && typeof ryFloorRelease === "function" && ![].some.call(document.querySelectorAll('[id^="tabBtn"]'), function (b) { var r = b.getBoundingClientRect(); return r.height && r.bottom > 0 && r.top < innerHeight; })) ryFloorRelease();
       currentTab = tab;
+      if (typeof ryVpReset87_ === "function") ryVpReset87_();   /* 1231 #87 아이폰 확대가 남아 있으면 탭 바꿀 때 1배로 */
       if (!window._ryKeepKb) dismissKeyboard();   /* 1109 MJ '검색어를 백스페이스로 다 지우고 다시 치면 영어로 바뀌어 있어' — 검색창을 비울 때 포커스를 뺐다 다시 넣으면 윈도 한글 입력기가 영어로 돌아감 → 그 경우엔 키보드를 건드리지 않음 */
       if (tab === 'inbound') try { dutyGate(null); } catch (eDg) {}   // 1027 누르기 전에 근무 확인
       
@@ -29460,6 +29461,31 @@ html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not
   html body:not(#_):not(#_) #noteSheet .ava-head{position:sticky;top:-18px;z-index:3;background:#fff;padding:18px 0 8px;margin:-18px 0 4px;border-radius:18px 18px 0 0}
 }
 </style>
+<style id="ry-87-ios-zoom-1231">
+/* 1231 #87 아이폰: 화면 이동할 때마다 조금씩 확대 · 우측 잘림
+   - iOS 는 글자 16px 미만 입력칸에 손가락이 닿으면 화면을 확대하고, 다른 탭으로 가도 안 풀림 (주문 검토 카드 15일 판매 14.5px · 박스 13px · 주문예측 수량 12.5px 이었음)
+   - 폰 폭(768px 이하)에서는 모든 글 입력칸 · 선택칸을 16px 로 고정 (확대 잠금 maximum-scale 은 접근성 때문에 쓰지 않음)
+   - 카드 칸 규칙(#v6 · id 28개)보다 세게 id 40개 */
+@media (max-width:768px){
+  html:not(#k87a1):not(#k87a2):not(#k87a3):not(#k87a4):not(#k87a5):not(#k87a6):not(#k87a7):not(#k87a8):not(#k87a9):not(#k87a10):not(#k87a11):not(#k87a12):not(#k87a13):not(#k87a14):not(#k87a15):not(#k87a16):not(#k87a17):not(#k87a18):not(#k87a19):not(#k87a20) body:not(#k87b1):not(#k87b2):not(#k87b3):not(#k87b4):not(#k87b5):not(#k87b6):not(#k87b7):not(#k87b8):not(#k87b9):not(#k87b10):not(#k87b11):not(#k87b12):not(#k87b13):not(#k87b14):not(#k87b15):not(#k87b16):not(#k87b17):not(#k87b18):not(#k87b19):not(#k87b20) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=button]):not([type=submit]):not([type=color]):not([type=hidden]),html:not(#k87a1):not(#k87a2):not(#k87a3):not(#k87a4):not(#k87a5):not(#k87a6):not(#k87a7):not(#k87a8):not(#k87a9):not(#k87a10):not(#k87a11):not(#k87a12):not(#k87a13):not(#k87a14):not(#k87a15):not(#k87a16):not(#k87a17):not(#k87a18):not(#k87a19):not(#k87a20) body:not(#k87b1):not(#k87b2):not(#k87b3):not(#k87b4):not(#k87b5):not(#k87b6):not(#k87b7):not(#k87b8):not(#k87b9):not(#k87b10):not(#k87b11):not(#k87b12):not(#k87b13):not(#k87b14):not(#k87b15):not(#k87b16):not(#k87b17):not(#k87b18):not(#k87b19):not(#k87b20) select,html:not(#k87a1):not(#k87a2):not(#k87a3):not(#k87a4):not(#k87a5):not(#k87a6):not(#k87a7):not(#k87a8):not(#k87a9):not(#k87a10):not(#k87a11):not(#k87a12):not(#k87a13):not(#k87a14):not(#k87a15):not(#k87a16):not(#k87a17):not(#k87a18):not(#k87a19):not(#k87a20) body:not(#k87b1):not(#k87b2):not(#k87b3):not(#k87b4):not(#k87b5):not(#k87b6):not(#k87b7):not(#k87b8):not(#k87b9):not(#k87b10):not(#k87b11):not(#k87b12):not(#k87b13):not(#k87b14):not(#k87b15):not(#k87b16):not(#k87b17):not(#k87b18):not(#k87b19):not(#k87b20) textarea{font-size:16px!important}
+}
+</style>
+<script id="ry-87-ios-zoom-1231-js">
+/* 1231 #87 이미 확대된 상태면 탭 전환 · 입력 끝날 때 원래 배율(1배)로 되돌림 — 잠깐 maximum-scale=1 을 줬다가 바로 원래 viewport 로 복구.
+   사진 크게 보기(pvZoom) 중엔 건드리지 않음. PC · 확대 안 된 폰에선 아무것도 안 함 */
+function ryVpReset87_() {
+  try {
+    var vv = window.visualViewport, m = document.querySelector('meta[name="viewport"]');
+    if (window.scrollX) window.scrollTo(0, window.scrollY);
+    if (!vv || !m || vv.scale <= 1.01) return;
+    var ov = document.getElementById('imgPreviewOverlay'); if (ov && ov.classList.contains('open')) return;
+    var c = m.getAttribute('content') || ''; if (/maximum-scale/.test(c)) return;
+    m.setAttribute('content', c + ', maximum-scale=1.0');
+    setTimeout(function () { if (m.getAttribute('content') === c + ', maximum-scale=1.0') m.setAttribute('content', c); }, 350);
+  } catch (e) {}
+}
+document.addEventListener('focusout', function (e) { var t = e.target; if (t && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) setTimeout(function () { var a = document.activeElement; if (!a || !/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) ryVpReset87_(); }, 120); }, true);
+</script>
 <script id="ry-27-v13-1225-js">
 /* ═══ 1225 #27 v13 스크립트 (v12 후속) — v12: 하단 4탭 바 · 컴팩트 홈 토글 · 긴급/품절 필터 · 키보드 회피 / v13: 판매목표 → ☰ 메뉴 · 새 상품 → 배지 + 등록 시트 상단 · 접기 기본값 ═══
    - v12 뮤즈 UX 리뷰 4건: ① 탭1 라벨 검색·스캔 ② 탭2 배지=주문 검토만 ③ 탭3 입고=입고 대기 목록(switchTab('inbound'))
