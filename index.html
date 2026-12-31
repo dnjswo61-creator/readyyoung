@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html class="ry-skin ry-blue ry-line" lang="ko">
 <head>
-  <meta name="ry-build" content="myb2qsdm">
+  <meta name="ry-build" content="myb354bk">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -7987,7 +7987,7 @@ video {
       var c = String(item.category || '').trim();
       if (c === 'FALSE' || c === 'TRUE' || c === '거짓' || c === '참') c = '';   // 체크박스 잔재 방어
       var top = catTop(c), sub = catSub(c);
-      return '<button type="button" onclick="event.stopPropagation(); openNote(' + item.rowNumber + ')" class="ry-cat' + (c ? '' : ' none') + (sub === CAT_REVIEW ? ' rv' : '') + '">'
+      return '<button type="button" onclick="event.stopPropagation(); openNote(' + item.rowNumber + ', \'\', \'edit\')" class="ry-cat' + (c ? '' : ' none') + (sub === CAT_REVIEW ? ' rv' : '') + '">'
         + (c ? '<span>' + escapeHtml(top) + '</span>' + (sub ? '<i aria-hidden="true">·</i><b>' + escapeHtml(sub) + '</b>' : '') : '분류 없음') + '</button>'
         + (item.uses && item.uses.length ? '<span class="ry-uses" title="용도">' + item.uses.slice(0, 3).map(escapeHtml).join(' · ') + '</span>' : '');   /* 1126 🧰 비품 칩은 MJ '비품 비품 두 번 나오는 게 별로야' 로 뺌 — 특이사항 칩이 이미 보여 줌 */
     }
@@ -8122,7 +8122,8 @@ video {
       return L.sort(function (a, b) { return stkDay(b.d) - stkDay(a.d); }).slice(0, 8);
     }
     /* 1208 MJ '새로고침하면 예상 재고가 너무 늦게 떠' — 지난번 재고 자료(getStockCounts, 약 5초)를 기기에 두고 첫 화면에 바로 씀 → 새 자료는 뒤에서 받아 다시 그림 */
-    function scSet(r) { RY_SC = (r && r.map) || {}; try { RY_DS = stkDsPrep(r && r.ds); } catch (eDs) { RY_DS = null; } RY_GIFT = {}; RY_GIFT_T = {}; Object.keys((r && r.gift) || {}).forEach(function (d) { var x = stkDay(d), v = r.gift[d], t = v && typeof v === 'object' ? { b30: +v.b30 || 0, b20: +v.b20 || 0 } : { b30: +v || 0, b20: 0 }; if (x != null) { RY_GIFT_T[x] = t; RY_GIFT[x] = t.b30 + GIFT_B20 * t.b20; } }); try { ryEstPendApply(); } catch (eP) {} }   /* 1228 #59 저장 확인 전 덮어쓰기 막음 */
+    var RY_SC_CONF = false;   /* 1231 #70b 서버가 실재고 확정을 아는지 (getStockCounts.cap.conf) */
+    function scSet(r) { RY_SC_CONF = !!(r && r.cap && r.cap.conf); RY_SC = (r && r.map) || {}; try { RY_DS = stkDsPrep(r && r.ds); } catch (eDs) { RY_DS = null; } RY_GIFT = {}; RY_GIFT_T = {}; Object.keys((r && r.gift) || {}).forEach(function (d) { var x = stkDay(d), v = r.gift[d], t = v && typeof v === 'object' ? { b30: +v.b30 || 0, b20: +v.b20 || 0 } : { b30: +v || 0, b20: 0 }; if (x != null) { RY_GIFT_T[x] = t; RY_GIFT[x] = t.b30 + GIFT_B20 * t.b20; } }); try { ryEstPendApply(); } catch (eP) {} }   /* 1228 #59 저장 확인 전 덮어쓰기 막음 */
     var _scCacheTried = false;
     function stkOf(it) {
       if (!it || !it.name) return null;
@@ -8618,7 +8619,7 @@ video {
         + (s.sure ? '' : '<span class="stk-warn">실제보다 적게 나올 수 있어요 · 한 번 세어서 넣어 주세요</span>')
         + '<details><summary>계산 방법</summary><small>' + escapeHtml(s.how) + (s.act ? ' − 그 뒤 판매 (하루 판매 엑셀 ' + s.act + '일은 실제 수 · 나머지 날은 15일 판매 ÷ 15)' : ' − 그 뒤 판매 (15일 판매 ÷ 15 × 지난 날)') + ' · 반품·파손은 안 빠져요' + (s.sure ? '' : ' · 입고 전에 남아 있던 재고는 몰라서 적게 나올 수 있어요') + '</small></details>'
         + stkConfHtml(s, nm)   /* 1231 #70 실재고(확정) 상태 · 해제 */
-        + '<div class="stk-mode" role="radiogroup" aria-label="저장 방식"><button type="button" role="radio" aria-checked="true" data-m="" onclick="stkModeSet(this)">예상재고 수정</button><button type="button" role="radio" aria-checked="false" data-m="실재고" onclick="stkModeSet(this)">✅ 실재고로 확정</button></div>'
+        + (!RY_SC_CONF ? '' : '<div class="stk-mode" role="radiogroup" aria-label="저장 방식"><button type="button" role="radio" aria-checked="true" data-m="" onclick="stkModeSet(this)">예상재고 수정</button><button type="button" role="radio" aria-checked="false" data-m="실재고" onclick="stkModeSet(this)">✅ 실재고로 확정</button></div>')   /* 1231 #70b 서버가 옛 버전이면 고르기 숨김 = 예전 재고 수정 그대로 */
         + '<div class="stk-in"><input type="number" inputmode="numeric" min="0" placeholder="창고 여분 개수" aria-label="창고 여분 개수 (매장 진열분은 빼고)" onkeydown="if (event.key === \'Enter\') this.nextElementSibling.click()"><button type="button" class="stk-cnt" onclick="stkSaveIn(this)" data-n="' + escapeHtml(nm) + '" data-m="">저장</button></div>'   // 1106 MJ '밑에 바로 수량 넣을 수 있는 칸'
         + '<small class="stk-mhint">고친 개수로 오늘부터 다시 세요 (추정)</small>';
       document.body.appendChild(d);
@@ -8653,12 +8654,14 @@ video {
     function stkConfHtml(s, nm) {
       if (!s || !s.conf) return '';
       var c = s.conf;
+      if (!RY_SC_CONF) return '<div class="stk-conf"><span>✅ 실재고 확정 · ' + escapeHtml(stkConfDay(c)) + '</span></div>';   /* 1231 #70b 옛 서버면 해제 버튼 숨김 */
       return '<div class="stk-conf"><span>✅ 실재고 확정 · ' + escapeHtml(stkConfDay(c)) + (c.by ? ' · ' + escapeHtml(c.by) + '님' : '') + '<br><small>확정 ' + c.n + '개' + (c.moved ? ' → 그 뒤 입고·판매 반영' : '') + '</small></span><button type="button" class="stk-rel" data-n="' + escapeHtml(nm) + '" onclick="stkReleaseBtn(this)">예상재고로</button></div>';
     }
     function stkReleaseBtn(btn) { if (!checkMemberSelectedOrAlert()) return; var pop = document.getElementById('prPop'); if (pop) pop.remove(); ryEstRelease(btn.dataset.n); }
     /** 실재고 → 예상재고 표시로 되돌림 (개수 · 기준 날짜는 그대로라 숫자는 안 바뀜) · 실패하면 되돌림 */
     function ryEstRelease(nm, then) {
       if (window.RY_VIEW) { showToast('보기 전용 링크에서는 재고를 바꿀 수 없어요', 2600); return false; }
+      if (!RY_SC_CONF) { showToast('서버 업데이트 뒤에 쓸 수 있어요', 2600); return false; }   /* 1231 #70b 옛 서버는 해제를 모름 (오늘 날짜 센 개수로 저장돼 버림) */
       var k = ryPrKey(nm); if (!nm || !RY_SC || !RY_SC[k] || !RY_SC[k].c) { showToast('실재고로 확정된 상품이 아니에요', 2400); return false; }
       var prev = RY_SC[k], e = { d: prev.d, n: prev.n, by: prev.by, rel: sdLocalDate(new Date()).replace(/-/g, '.'), rb: currentSelectedMember };
       RY_SC[k] = e; RY_EST_PEND[k] = { e: e, at: Date.now(), ok: 0 };
@@ -8692,6 +8695,7 @@ video {
       if (window.RY_VIEW) { showToast('보기 전용 링크에서는 예상 재고를 바꿀 수 없어요', 2600); return false; }
       if (!nm || ryEstParse(n) == null) { showToast('0 이상 숫자로 적어 주세요', 2400); return false; }
       n = ryEstParse(n);
+      if (kind === '실재고' && !RY_SC_CONF) { showToast('실재고 확정은 서버 업데이트 뒤에 쓸 수 있어요', 2600); return false; }   /* 1231 #70b 옛 서버는 4번째 인자를 몰라 예상 수정으로 저장됨 */
       var k = ryPrKey(nm); RY_SC = RY_SC || {};
       var had = Object.prototype.hasOwnProperty.call(RY_SC, k), prev = RY_SC[k], hadAt = Object.prototype.hasOwnProperty.call(RY_EST_AT, k), prevAt = RY_EST_AT[k];
       var e = { d: sdLocalDate(new Date()).replace(/-/g, '.'), n: n, by: currentSelectedMember }, conf = kind === '실재고';
@@ -8971,7 +8975,24 @@ video {
       if (err) { err.textContent = msg; err.classList.add('on'); try { err.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
       if (toastMsg !== null) { try { showToast(toastMsg === undefined ? msg : toastMsg, 3400); } catch (e2) {} }
     }
-    function openNote(rowNumber, name) {
+    /* 1231 #72 메모(💬 특이사항 · 팀 소통) ↔ 상품 정보 수정(✏️ 이름 · 바코드 · 박스 · 분류 · 위치 · 제조사)을 한 창의 두 모드로 분리.
+       칸은 그대로 두고 안 보이는 쪽은 숨김 → saveNote 는 바뀐 값만 저장하므로 기존 데이터 · 저장 경로(updateProduct · ryBcSave · saveBoxRef · mrSave · locSave) 그대로 */
+    var NOTE_MODE = 'memo';
+    function noteSaveLbl() { return NOTE_MODE === 'edit' ? '✏️ 상품 정보 저장' : '💬 메모 저장'; }
+    function noteMode(m) {
+      NOTE_MODE = m === 'edit' ? 'edit' : 'memo';
+      var sh = document.getElementById('noteSheet'); if (!sh) return;
+      var ed = NOTE_MODE === 'edit';
+      sh.classList.toggle('nm-edit', ed); sh.classList.toggle('nm-memo', !ed);
+      sh.setAttribute('aria-label', ed ? '상품 정보 수정' : '메모 · 특이사항');
+      document.getElementById('noteTtl').textContent = ed ? '✏️ 상품 정보 수정' : '💬 메모 · 특이사항';
+      document.getElementById('noteTabMemo').setAttribute('aria-selected', ed ? 'false' : 'true');
+      document.getElementById('noteTabEdit').setAttribute('aria-selected', ed ? 'true' : 'false');
+      document.getElementById('noteHelp').textContent = ed ? '상품명 · 바코드 · 박스 · 카테고리 · 창고 위치가 시트에 저장돼요. 같은 이름이 이미 있으면 알려줘요.' : '특이사항이 시트에 그대로 저장돼요. 모두가 같이 봐요.';
+      var b = document.getElementById('noteSave'); if (b && !b.disabled) b.textContent = noteSaveLbl();
+    }
+    function noteErrEdit(msg) { noteMode('edit'); noteErrShow(msg); }   /* 1231 #72 상품 정보 칸 오류는 그 칸이 보이게 수정 탭으로 */
+    function openNote(rowNumber, name, mode) {
       /* 1001 행 번호가 밀린 카드에서 눌러도 엉뚱한 상품이 안 열리게: 누른 카드의 이름과 같은 항목을 우선, 없으면 이름으로 찾아 그 행을 쓴다 */
       var nm = String(name || '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim(), item = null;
       if (nm) { var all = [].concat(typeof lastSearchResults !== 'undefined' ? (lastSearchResults || []) : [], cachedReviewItems || [], cachedOrderItems || [], cachedInboundItems || [], cachedHistoryItems || [], cachedStockCheckItems || []);
@@ -9006,10 +9027,13 @@ video {
         if (!_mk.value) _mk.value = NOTE_MR0.maker; if (!_rt.value) _rt.value = NOTE_MR0.route;
       }).withFailureHandler(function () {}).getMakerRoute([_r0], currentSelectedMember);
       var err = document.getElementById('noteErr'); err.textContent = ''; err.classList.remove('on');
+      document.getElementById('noteSub0').textContent = NOTE_NAME_SHOWN;   /* 1231 #72 메모 모드엔 이름 칸이 없어 어느 상품인지 제목 아래에 */
+      var _sb = document.getElementById('noteSave'); _sb.disabled = false;
+      noteMode(mode);
       document.getElementById('noteDim').classList.add('on');
       document.getElementById('noteSheet').classList.add('on');
       ryLockScroll(true);   /* 1002 메모 칸에 키보드가 뜨면서 뒤 화면이 위로 밀리던 것: 뒤 화면을 그 자리에 고정, 닫으면 같은 위치로 */
-      setTimeout(function () { try { document.getElementById('noteText').focus({ preventScroll: true }); } catch (e) { document.getElementById('noteText').focus(); } }, 120);
+      if (NOTE_MODE === 'memo') setTimeout(function () { try { document.getElementById('noteText').focus({ preventScroll: true }); } catch (e) { document.getElementById('noteText').focus(); } }, 120);   /* 1231 #72 수정 모드는 키보드를 바로 띄우지 않음 */
     }
     var RY_LOCK_Y = null;
     function ryLockScroll(on) {
@@ -9127,17 +9151,17 @@ video {
       var newName = document.getElementById('noteName').value.trim();
       if (newName === NOTE_NAME_SHOWN.trim()) newName = NOTE_NAME0;   // 이름을 안 건드렸으면 줄바꿈 포함 원래 이름 유지
       var err = document.getElementById('noteErr');
-      if (!newName) { noteErrShow('상품명은 비울 수 없어요.'); return; }
+      if (!newName) { noteErrEdit('상품명은 비울 수 없어요.'); return; }
       /* 1009 창고 위치 (이름으로 저장 · 이름을 바꾸면 위치도 새 이름으로 옮김) */
       var locOld = typeof locOf === 'function' ? locOf(item) : '', locNew = typeof locNorm === 'function' ? locNorm(document.getElementById('noteLoc').value) : locOld;
-      if (locNew === null) { noteErrShow('창고 위치는 A-03-2 처럼 (구역 A~H · 선반 01~99 · 칸 1~9)'); return; }
+      if (locNew === null) { noteErrEdit('창고 위치는 A-03-2 처럼 (구역 A~H · 선반 01~99 · 칸 1~9)'); return; }
       var locList = newName !== item.name && (locOld || locNew) ? [{ name: item.name, row: NOTE_ROW, loc: '' }, { name: newName, row: NOTE_ROW, loc: locNew }] : locNew !== locOld ? [{ name: item.name, row: NOTE_ROW, loc: locNew }] : [];
       /* 1103 1박스 입수 · 제조사·유통경로는 원래 저장 함수로 따로 (바뀐 것만) */
       var boxNew = document.getElementById('noteBox').value.trim();
-      if (boxNew !== NOTE_BOX0 && boxNew !== '' && !boxNew.replace(/[^0-9]/g, '')) { noteErrShow('1박스 입수는 숫자로 적어 주세요 (예: 10 또는 10개입)'); return; }
+      if (boxNew !== NOTE_BOX0 && boxNew !== '' && !boxNew.replace(/[^0-9]/g, '')) { noteErrEdit('1박스 입수는 숫자로 적어 주세요 (예: 10 또는 10개입)'); return; }
       if (boxNew !== NOTE_BOX0) saveBoxRef(NOTE_ROW, { value: boxNew });
       var bcNew = ryBcList(document.getElementById('noteBc').value.replace(/[^0-9A-Za-z|;,\s-]/g, '')).map(function (b) { return b.replace(/\s+/g, ''); }).filter(Boolean).join('|');   /* 1118 바코드 칸 */
-      if (bcNew && !/^[0-9A-Za-z-]{4,20}(\|[0-9A-Za-z-]{4,20})*$/.test(bcNew)) { noteErrShow('바코드는 숫자로 적어 주세요 (여러 개면 | 로 나눠요)'); return; }
+      if (bcNew && !/^[0-9A-Za-z-]{4,20}(\|[0-9A-Za-z-]{4,20})*$/.test(bcNew)) { noteErrEdit('바코드는 숫자로 적어 주세요 (여러 개면 | 로 나눠요)'); return; }
       if (bcNew !== NOTE_BC0) ryBcSave(NOTE_ROW, item.name, bcNew);
       if (mrCanSee()) { var mk = document.getElementById('noteMaker').value.trim().slice(0, 40), rt = document.getElementById('noteRoute').value.trim().slice(0, 300), m0 = NOTE_MR0 || { maker: '', route: '' };
         if (mk !== m0.maker || rt !== m0.route) mrSave(NOTE_ROW, { maker: { value: mk }, route: { value: rt } }); }
@@ -9146,21 +9170,22 @@ video {
       var newCat = document.getElementById('noteCat').value;
       if (newCat === NOTE_NEWCAT) newCat = NOTE_CAT_PREV;
       newCat = catJoin(newCat, document.getElementById('noteSub').value);   // 0930 '대분류 › 하위'
+      var _mode = NOTE_MODE;   /* 1231 #72 실패해서 다시 열 때 같은 탭으로 */
       var rawNote = item.note || '', before = rawNote, beforeName = item.name, beforeCat = item.category || '', row = NOTE_ROW;
       /* 1225 findItemByRow 가 먼저 집는 객체가 '지난 입고 기록(isLog)'일 수 있어(같은 행 번호) 되돌릴 값이 비지 않게,
          시트에 쓰기 전 기준값은 시트를 열었을 때 보인 값(NOTE_TEXT0·NOTE_NAME0·NOTE_CAT0)을 쓴다 */
       var _opened = NOTE_OPEN_ROW === row;
       if (_opened) { before = String(NOTE_TEXT0 || '').trim(); beforeName = NOTE_NAME0 || beforeName; beforeCat = NOTE_CAT0; }
       var _op = ryOutOne('note-' + row);   /* 1225 다른 창에서 고친 메모가 아직 저장 전인데 이 창은 그걸 못 보고 고침 → 앞 수정을 지우지 않게 */
-      if (_op && !ryNoteSame(before, _op.note)) { btn.disabled = false; btn.textContent = '저장하기'; noteErrShow('이 상품에 아직 저장 안 된 수정이 있어요 (' + (String(_op.note || '').slice(0, 40) || '비움') + ') · 위 [저장 안 됨]에서 먼저 정해 주세요'); ryOutShow(); return; }
+      if (_op && !ryNoteSame(before, _op.note)) { btn.disabled = false; btn.textContent = noteSaveLbl(); noteErrShow('이 상품에 아직 저장 안 된 수정이 있어요 (' + (String(_op.note || '').slice(0, 40) || '비움') + ') · 위 [저장 안 됨]에서 먼저 정해 주세요'); ryOutShow(); return; }
       /* 1225 '바뀐 게 없어요' 는 시트를 열었을 때 보인 값과 견준다 (사본끼리 값이 어긋나 있어도 헛돌지 않게) */
-      if (text === before && newName === beforeName && newCat === beforeCat) { btn.disabled = false; btn.textContent = '저장하기'; closeNote(); if (locList.length) { locSave(locList); showToast(locNew ? '창고 위치를 ' + locNew + ' 로 저장했어요' : '창고 위치를 지웠어요'); } else if (bcNew === NOTE_BC0 && boxNew === NOTE_BOX0) showToast('바뀐 게 없어요'); return; }
+      if (text === before && newName === beforeName && newCat === beforeCat) { btn.disabled = false; btn.textContent = noteSaveLbl(); closeNote(); if (locList.length) { locSave(locList); showToast(locNew ? '창고 위치를 ' + locNew + ' 로 저장했어요' : '창고 위치를 지웠어요'); } else if (bcNew === NOTE_BC0 && boxNew === NOTE_BOX0) showToast('바뀐 게 없어요'); return; }
       if (locList.length) locSave(locList);
       ryNoteSyncAll(row, [beforeName, newName], text, newName, newCat);   // 화면에 먼저 반영 (검색 카드 · 입고내역 · RY_CAT 전부)
       ryPendAdd(row, beforeName, { name: newName, note: text, cat: newCat });
       try { lmBusy[row] = 1; } catch (e) {}   // 1003 내 저장이 끝나기 전엔 월 한도 자동 꼬리표가 따로 덮어쓰지 않게
       /* 1003 사용자: 저장이 느림 → 서버 답을 기다리지 않고 바로 닫는다. 실패하면 되돌리고 입력한 내용 그대로 다시 열어준다 */
-      btn.disabled = false; btn.textContent = '저장하기';
+      btn.disabled = false; btn.textContent = noteSaveLbl();
       closeNote(); renderAllViews();
       showToast(beforeName !== newName ? ('이름을 ' + newName + ' 으로 바꿨어요') : (newCat !== beforeCat && text === before) ? ('카테고리를 ' + newCat + ' (으)로 바꿨어요') : (text ? '특이사항 저장 중…' : '특이사항 비우는 중…'));
       function undo(msg) {
@@ -9171,7 +9196,7 @@ video {
         renderAllViews();
         showToast('저장 안 됐어요 · ' + msg);
         try {
-          openNote(row, beforeName);
+          openNote(row, beforeName, _mode);
           document.getElementById('noteName').value = newName === NOTE_NAME0 ? NOTE_NAME_SHOWN : newName;
           document.getElementById('noteText').value = text;
           noteErrShow(msg, null);   /* 1225 오류 칸으로 스크롤 (알림은 위 showToast 가 이미 띄움) */
@@ -9305,7 +9330,7 @@ video {
           '<div class="a">' +
             '<input type="number" id="rej-qty-' + it.rowNumber + '" value="' + escapeHtml(it.qty || '1') + '" min="1" inputmode="numeric">' +
             '<button type="button" class="go" onclick="rejReorder(' + it.rowNumber + ', this)">다시 요청</button>' +
-            '<button type="button" onclick="closeRejects(); openNote(' + it.rowNumber + ')">상품 보기</button>' +
+            '<button type="button" onclick="closeRejects(); openNote(' + it.rowNumber + ', \'\', \'edit\')">상품 보기</button>' +
           '</div></div>';
       }).join('') : '<div style="padding:24px;text-align:center;color:var(--ry-ink-3)">이번 달 반려된 요청이 없어요 👍</div>';
       document.getElementById('rejDim').classList.add('on');
@@ -14553,7 +14578,7 @@ video {
         </td>
         <td class="p-3 text-center bg-blue-50/40">${qtyInputHtml}${type === 'review' || type === 'order' ? boxRefHtml(item, false) : ''}</td>
         <td class="p-3 text-center font-bold text-xs text-slate-600 whitespace-nowrap ry25-s15" style="min-width:90px">${s15Cell(item, type, false)}</td>
-        <td class="p-3 text-center text-xs text-slate-500">${catChip(item)}<br><button type="button" data-row="${item.rowNumber}" data-name="${escapeHtml(item.name)}" onclick="event.stopPropagation(); openNote(+this.dataset.row, this.dataset.name)" class="ry-note${item.note ? '' : ' empty'}${String(item.note || '').indexOf('소진 후 판매종료') !== -1 ? ' disc' : ''}" style="margin-top:4px">${item.note ? escapeHtml(item.note) + ' ' + RYI.pen : RYI.pen + '수정'}</button></td>
+        <td class="p-3 text-center text-xs text-slate-500">${catChip(item)}<br><button type="button" data-row="${item.rowNumber}" data-name="${escapeHtml(item.name)}" onclick="event.stopPropagation(); openNote(+this.dataset.row, this.dataset.name)" class="ry-note${item.note ? '' : ' empty'}${String(item.note || '').indexOf('소진 후 판매종료') !== -1 ? ' disc' : ''}" style="margin-top:4px" title="💬 메모 · 특이사항">${item.note ? escapeHtml(item.note) + ' ' + RYI.chat : RYI.chat + '메모'}</button></td>
         <td class="p-3 text-center">${actionButtons}</td>
       `;
       return tr;
@@ -14569,11 +14594,11 @@ video {
     }
     function ry6EditBtn(item) {
       var nm = escapeHtml(String(item.name || ''));
-      return '<button type="button" class="ry6-edit" data-row="' + item.rowNumber + '" data-name="' + nm + '" onclick="event.stopPropagation(); openNote(+this.dataset.row, this.dataset.name)" aria-label="' + nm + ' 특이사항 · 정보 수정" title="특이사항 · 정보 수정">' + RYI.pen + '<span>수정</span></button>';
+      return '<button type="button" class="ry6-edit" data-row="' + item.rowNumber + '" data-name="' + nm + '" onclick="event.stopPropagation(); openNote(+this.dataset.row, this.dataset.name, \'edit\')" aria-label="' + nm + ' 상품 정보 수정" title="✏️ 상품 정보 수정 (이름 · 바코드 · 박스 · 분류)">' + RYI.pencil + '<span>수정</span></button>';   /* 1231 #72 수정 = 상품 정보만 (메모는 💬 버튼) */
     }
     function ry6NoteHtml(item) {
       if (!item || !item.note) return '';
-      return '<button type="button" class="ry6-note" data-row="' + item.rowNumber + '" data-name="' + escapeHtml(item.name) + '" onclick="event.stopPropagation(); openNote(+this.dataset.row, this.dataset.name)" title="특이사항 수정">' + RYI.bulb + '<span>' + escapeHtml(item.note) + '</span></button>';
+      return '<button type="button" class="ry6-note" data-row="' + item.rowNumber + '" data-name="' + escapeHtml(item.name) + '" onclick="event.stopPropagation(); openNote(+this.dataset.row, this.dataset.name, \'memo\')" title="💬 메모 · 특이사항">' + RYI.chat + '<span>' + escapeHtml(item.note) + '</span></button>';
     }
     function ry6FlowMeta(item, type) {
       return ryFlowDates(item, type);   /* 1224 #27 7차: 요청·승인 시각은 칩 안에 합쳐 표시 — 맨 뒤에 따로 붙던 중복 시각(stageAtChip) 제거 */
@@ -17814,7 +17839,7 @@ video {
     }
     function ryBcFix(row) {
       var it = (lastSearchResults || []).filter(function (x) { return x.rowNumber === row; })[0]; if (!it) return;
-      openNote(row, it.name);
+      openNote(row, it.name, 'edit');   /* 1231 #72 바코드 칸은 상품 정보 수정 탭 */
       setTimeout(function () { var f = document.getElementById('noteBc'); if (f) { f.focus(); f.select(); } }, 250);
       showToast('맞는 상품의 바코드로 고쳐 주세요 · 이 상품 바코드가 아니면 지워도 돼요', 3500);
     }
@@ -19569,7 +19594,7 @@ video {
           <td class="p-3 font-bold text-slate-900 text-sm leading-relaxed">${escapeHtml(item.name)} ${endedBadge(item)}${ryPdBtn(item)} ${typeof eduChip === 'function' ? eduChip(item.name) : ''} ${qinBtn(item)} ${skuBcChip(item)}${mrSlot(item, 'search')}</td>
           <td class="p-3 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-extrabold ${item.statusColor}">${item.statusLabel}</span><div style="margin-top:4px">${ryFlowDates(item)}</div></td>
           <td class="p-3 text-center font-black">${item.targetQty}${item.unit || '개'}</td>
-          <td class="p-3 text-center text-xs text-slate-500">${catChip(item)}<br><button type="button" data-row="${item.rowNumber}" data-name="${escapeHtml(item.name)}" onclick="event.stopPropagation(); openNote(+this.dataset.row, this.dataset.name)" class="ry-note${item.note ? '' : ' empty'}${String(item.note || '').indexOf('소진 후 판매종료') !== -1 ? ' disc' : ''}" style="margin-top:4px">${item.note ? escapeHtml(item.note) + ' ' + RYI.pen : RYI.pen + '수정'}</button></td>
+          <td class="p-3 text-center text-xs text-slate-500">${catChip(item)}<br><button type="button" data-row="${item.rowNumber}" data-name="${escapeHtml(item.name)}" onclick="event.stopPropagation(); openNote(+this.dataset.row, this.dataset.name)" class="ry-note${item.note ? '' : ' empty'}${String(item.note || '').indexOf('소진 후 판매종료') !== -1 ? ' disc' : ''}" style="margin-top:4px" title="💬 메모 · 특이사항">${item.note ? escapeHtml(item.note) + ' ' + RYI.chat : RYI.chat + '메모'}</button></td>
           <td class="p-3 text-center">
             ${item.status === 'IDLE' ? `
               <div class="flex items-center justify-center gap-1">
@@ -19610,7 +19635,8 @@ video {
               ${item._mo ? moChips(item._mo) : (item.status === 'DONE' && item.inboundDate ? `<span class="ry25-pc-sub">입고 ${escapeHtml(item.inboundDate)}</span>` : '')}
             </div>
             <div class="ry25-pc-row" onclick="event.stopPropagation()">
-              <button type="button" data-row="${item.rowNumber}" data-name="${escapeHtml(item.name)}" onclick="event.stopPropagation(); openNote(+this.dataset.row, this.dataset.name)" class="ry-note${item.note ? '' : ' empty'}${String(item.note || '').indexOf('소진 후 판매종료') !== -1 ? ' disc' : ''}">${item.note ? RYI.pen + escapeHtml(item.note) : RYI.pen + '메모'}</button>
+              <button type="button" data-row="${item.rowNumber}" data-name="${escapeHtml(item.name)}" onclick="event.stopPropagation(); openNote(+this.dataset.row, this.dataset.name)" class="ry-note${item.note ? '' : ' empty'}${String(item.note || '').indexOf('소진 후 판매종료') !== -1 ? ' disc' : ''}" title="💬 메모 · 특이사항">${item.note ? RYI.chat + escapeHtml(item.note) : RYI.chat + '메모'}</button>
+              <button type="button" class="ry-pedit" data-row="${item.rowNumber}" data-name="${escapeHtml(item.name)}" onclick="event.stopPropagation(); openNote(+this.dataset.row, this.dataset.name, 'edit')" title="✏️ 상품 정보 수정 (이름 · 바코드 · 박스 · 분류)" aria-label="${escapeHtml(String(item.name || '').split('\n')[0])} 상품 정보 수정">${RYI.pencil}수정</button>
               ${item.status === 'DONE' ? `<button type="button" class="ry25-hist" onclick="goToItem(${item.rowNumber}, 'DONE')">${RYI.clipboard}입고 기록</button>` : ''}
               ${qinBtn(item)}
               ${skuBcChip(item)}
@@ -23222,9 +23248,16 @@ video {
   <div id="scanList"></div>
 </div>
 <div class="ava-dim" id="noteDim" onclick="closeNote()"></div>
-<div class="ava-sheet" id="noteSheet" role="dialog" aria-label="특이사항">
-  <div class="ava-head"><b>상품 수정</b><button type="button" onclick="closeNote()">닫기</button></div>
-  <div class="np-field"><label>상품명</label><input type="text" id="noteName" placeholder="상품명" enterkeyhint="done"></div>
+<div class="ava-sheet nm-memo" id="noteSheet" role="dialog" aria-label="메모 · 특이사항">
+  <!-- 1231 #72 현장 '메모 안에 상품 수정이 같이 있어 헷갈려' → 한 창을 두 모드로 나눔: 💬 메모(특이사항 · 팀 소통) / ✏️ 상품 정보(이름 · 바코드 · 박스 · 분류 · 위치). 저장 함수(saveNote · updateProduct)와 칸 id 는 그대로 -->
+  <div class="ava-head"><b id="noteTtl">💬 메모 · 특이사항</b><button type="button" onclick="closeNote()">닫기</button></div>
+  <div class="nm-sub" id="noteSub0"></div>
+  <div class="nm-tabs" role="tablist" aria-label="메모 / 상품 정보 고르기">
+    <button type="button" role="tab" id="noteTabMemo" class="nm-tab" aria-selected="true" onclick="noteMode('memo')">💬 메모</button>
+    <button type="button" role="tab" id="noteTabEdit" class="nm-tab" aria-selected="false" onclick="noteMode('edit')">✏️ 상품 정보 수정</button>
+  </div>
+  <div class="nm-edit-only">
+  <div class="np-field"><label for="noteName">상품명</label><input type="text" id="noteName" placeholder="상품명" enterkeyhint="done"></div>
   <div class="np-field"><label for="noteLoc">창고 위치</label><input type="text" id="noteLoc" placeholder="예: A-03-2" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" onblur="var v = locNorm(this.value); if (v) this.value = v;"><div class="np-loc-h">구역 A~H · 선반 01~99 · 칸 위에서 1~9 — a3-2 처럼 쳐도 돼요 · 비우면 지워요</div></div>
   <div class="np-field"><label for="noteBox">1박스 입수 (선택)</label><input type="text" id="noteBox" maxlength="20" placeholder="예: 10개입" autocomplete="off" enterkeyhint="done"></div>
   <div class="np-field"><label for="noteBc">바코드</label><div class="np-bc-row"><input type="text" id="noteBc" inputmode="numeric" maxlength="120" placeholder="예: 8806… · 여러 개면 | 로 나눠요" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" onfocus="this.select()"><button type="button" class="np-bc-scan" onclick="skuBcOpen(NOTE_ROW, NOTE_NAME0, 'note')" title="찍으면 이 상품에 바코드를 바로 더해요">📷 찍어서 추가</button></div><div class="np-loc-h" id="noteBcH">상품 바코드와 다르면 고쳐 주세요 · 스캐너로 찍어도 돼요</div></div>
@@ -23238,8 +23271,9 @@ video {
       <button type="button" id="noteNewCatBtn" onclick="addNoteCat()">추가</button>
     </div>
   </div>
-  <div class="np-err" id="noteErr"></div>
-  <label style="display:block;font-size:12.5px;color:var(--ry-ink-2);font-weight:600;margin-bottom:6px">특이사항</label>
+  </div>
+  <div class="nm-memo-only">
+  <label for="noteText" style="display:block;font-size:12.5px;color:var(--ry-ink-2);font-weight:600;margin-bottom:6px">특이사항 · 팀 메모</label>
   <textarea id="noteText" rows="3" placeholder="예: 창고 A구역 · 유통기한 12월 · 공급사 품절 예정"
     style="width:100%;border:1px solid var(--ry-line-2);border-radius:12px;padding:12px;font-size:16px;
            font-family:inherit;line-height:1.6;color:var(--ry-ink);background:#fff"></textarea>
@@ -23250,11 +23284,15 @@ video {
     <button type="button" class="ava-chip" onclick="quickNote('이미끝')" title="월 한도를 다 써서 다음 달 1일까지 대기">이미끝 (월 한도 소진)</button>
     <button type="button" class="ava-chip" onclick="quickNote('취급안함')" title="더 이상 들여오지 않는 상품 — 저장하면 목록에서 숨겨져요">취급안함</button>
   </div>
-  <div style="font-size:12.5px;color:var(--ry-ink-3);margin:8px 0 12px">상품명과 특이사항이 시트에 그대로 저장돼요. 같은 이름이 이미 있으면 알려줘요.</div>
-  <button type="button" class="np-save" id="noteSave" onclick="saveNote()">저장하기</button>
+  </div>
+  <div class="np-err" id="noteErr"></div>
+  <div class="nm-help" id="noteHelp">특이사항이 시트에 그대로 저장돼요. 모두가 같이 봐요.</div>
+  <button type="button" class="np-save" id="noteSave" onclick="saveNote()">💬 메모 저장</button>
+  <div class="nm-memo-only">
   <button type="button" class="ry-disc-cancel" id="noteDiscBtn" onclick="discontinueAndCancel()" hidden>🚫 판매종료로 표시하고 이번 발주 빼기</button>
   <div class="ry-disc-hint" id="noteDiscHint" hidden>특이사항에 '소진 후 판매종료'를 붙이고, 재고있음(발주 취소)으로 이번 발주에서 뺍니다. 원래 메모는 그대로 남아요.</div>
-  <div class="ry-danger">
+  </div>
+  <div class="ry-danger nm-edit-only">
     <div class="ry-danger-t">이 상품 정리</div>
     <div class="ry-danger-b">
       <button type="button" class="ry-hide" onclick="hideFromList()">🚫 목록에서 숨기기</button>
@@ -23263,6 +23301,23 @@ video {
     <div class="ry-danger-h">숨기기는 시트에 '취급안함'으로 표시만 해요(되돌릴 수 있음). 완전 삭제는 시트 줄이 사라져요(되돌릴 수 없음).</div>
   </div>
 </div>
+<style id="ry-nm-1231">/* 1231 #72 💬 메모 ↔ ✏️ 상품 정보 수정 분리 — 한 창 두 모드 · 탭 · 카드의 [✏️ 수정] 버튼 (390px 44px 누름 영역) */
+html:not(#q):not(#w):not(#e):not(#nm1) body:not(#r):not(#nm2) #noteSheet.nm-memo .nm-edit-only,html:not(#q):not(#w):not(#e):not(#nm1) body:not(#r):not(#nm2) #noteSheet.nm-edit .nm-memo-only{display:none!important}
+html:not(#q):not(#w):not(#e):not(#nm1) body:not(#r):not(#nm2) #noteSheet .nm-sub{margin:-4px 0 10px;font-size:13px;line-height:1.4;color:#475467;font-weight:600;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;word-break:keep-all;overflow-wrap:anywhere}
+html:not(#q):not(#w):not(#e):not(#nm1) body:not(#r):not(#nm2) #noteSheet.nm-edit .nm-sub{display:none}
+html:not(#q):not(#w):not(#e):not(#nm1) body:not(#r):not(#nm2) #noteSheet .nm-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 14px;border-radius:12px;background:#F2F4F7}
+html:not(#q):not(#w):not(#e):not(#nm1) body:not(#r):not(#nm2) #noteSheet .nm-tabs .nm-tab{min-height:44px!important;height:auto!important;margin:0!important;padding:6px 8px!important;border:0!important;border-radius:9px!important;background:transparent!important;box-shadow:none!important;color:#475467!important;font-size:14px!important;font-weight:700!important;line-height:1.25!important;white-space:normal!important;word-break:keep-all;width:100%!important;min-width:0!important}
+html:not(#q):not(#w):not(#e):not(#nm1) body:not(#r):not(#nm2) #noteSheet .nm-tabs .nm-tab[aria-selected="true"]{background:#fff!important;color:#0054B7!important;box-shadow:0 1px 3px rgba(16,24,40,.12)!important}
+html:not(#q):not(#w):not(#e):not(#nm1) body:not(#r):not(#nm2) #noteSheet .nm-tabs .nm-tab:focus-visible{outline:2px solid #0054B7;outline-offset:1px}
+html:not(#q):not(#w):not(#e):not(#nm1) body:not(#r):not(#nm2) #noteSheet .ava-chips{flex-wrap:wrap!important;overflow-x:visible!important;padding-bottom:0!important}   /* 폰에서 옆으로 밀어야 보이던 빠른 칩 → 줄바꿈 (메모 전용 창) */
+html:not(#q):not(#w):not(#e):not(#nm1) body:not(#r):not(#nm2) #noteSheet .nm-help{font-size:12.5px;color:var(--ry-ink-3);margin:8px 0 12px}
+html:not(#q):not(#w):not(#e):not(#nm1) body:not(#r):not(#nm2) #noteSheet.nm-edit .np-save{background:#0054B7!important;color:#fff!important}
+html:not(#q):not(#w):not(#e):not(#nm1) body:not(#r):not(#nm2) .ry-pedit{position:relative!important;display:inline-flex!important;align-items:center!important;gap:3px!important;min-height:44px!important;margin:0!important;padding:0 12px!important;border:0!important;background:transparent!important;color:#00337A!important;font-size:12.5px!important;font-weight:600!important;white-space:nowrap!important;z-index:0;flex:none}
+html:not(#q):not(#w):not(#e):not(#nm1) body:not(#r):not(#nm2) .ry-pedit::before{content:"";position:absolute;left:0;right:0;top:6px;bottom:6px;border-radius:999px;background:#EEF4FD;border:1px solid #B7D2F5;z-index:-1}
+html:not(#q):not(#w):not(#e):not(#nm1) body:not(#r):not(#nm2) .ry-pedit .ry-i{width:13px!important;height:13px!important;flex:none;color:#0054B7}
+html:not(#q):not(#w):not(#e):not(#nm1) body:not(#r):not(#nm2) .ry-pedit:active{transform:scale(.96)}
+html:not(#q):not(#w):not(#e):not(#nm1) body:not(#r):not(#nm2) .ry-pedit:focus-visible{outline:2px solid #0054B7;outline-offset:2px;border-radius:999px}
+</style>
 
 <!-- ═══ 세트 · 용도 전용 화면 (0920) ═══ -->
 <div id="dshPage" class="sp" role="dialog" aria-modal="true" aria-label="대시보드" aria-hidden="true">
